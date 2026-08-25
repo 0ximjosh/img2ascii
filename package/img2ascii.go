@@ -72,9 +72,11 @@ func CellMatrixFromPixelMatrix(matrix [][]Pixel, width, height int) [][]Cell {
 			dimx := (i * pixelPerCellW) + lpad
 			dimy := (j * pixelPerCellH) + tpad
 			ranges := []PixelGroup{{}, {}, {}}
+			all := PixelGroup{}
 			for x := range pixelPerCellW {
 				for y := range pixelPerCellH {
 					pixel := matrix[dimx+x][dimy+y]
+					all.Append(pixel)
 					if pixel.R >= pixel.G && pixel.R >= pixel.B {
 						ranges[0].Append(pixel)
 						continue
@@ -97,14 +99,15 @@ func CellMatrixFromPixelMatrix(matrix [][]Pixel, width, height int) [][]Cell {
 				idx = 0
 			}
 
-			foregroundCell := ranges[idx].Average()
+			foregroundCell := all.Average()
+			randomIndex := randd.Intn(len(charset))
+			character := rune(charset[randomIndex])
 			if idx == 0 {
-				foregroundCell.ChangeBrightness(-20)
+				character = ' '
 			}
 
-			randomIndex := randd.Intn(len(charset))
 			cellMatrix[i][j] = Cell{
-				Character:  rune(charset[randomIndex]),
+				Character:  character,
 				Background: fmt.Sprintf("#%02x%02x%02x", backgroundCell.R, backgroundCell.G, backgroundCell.B),
 				Foreground: fmt.Sprintf("#%02x%02x%02x", foregroundCell.R, foregroundCell.G, foregroundCell.B),
 			}
