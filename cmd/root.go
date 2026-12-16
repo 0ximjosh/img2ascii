@@ -8,6 +8,7 @@ import (
 	"os"
 
 	img2ascii "img2ascii/package"
+	"img2ascii/render"
 
 	_ "image/jpeg" // Registers JPEG decoder
 	_ "image/png"  // Registers PNG decoder
@@ -16,7 +17,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var outFlag string
+var (
+	outFlag       string
+	width, height int
+)
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
@@ -37,9 +41,11 @@ var rootCmd = &cobra.Command{
 			return err
 		}
 
-		width, height, err := img2ascii.GetTerminalSize()
-		if err != nil {
-			return err
+		if width <= 0 || height <= 0 {
+			width, height, err = img2ascii.GetTerminalSize()
+			if err != nil {
+				return err
+			}
 		}
 
 		matrix := img2ascii.GetMatrixFromImage(img)
@@ -58,6 +64,12 @@ var rootCmd = &cobra.Command{
 			fmt.Println()
 		}
 
+		if outFlag != "" {
+			if err := render.WriteFile(outFlag, cellMatrix); err != nil {
+				return err
+			}
+		}
+
 		return nil
 	},
 }
@@ -72,5 +84,9 @@ func Execute() {
 }
 
 func init() {
+	rootCmd.PersistentFlags().Bool("help", false, "Print usage")
+	rootCmd.PersistentFlags().Lookup("help").Hidden = true
 	rootCmd.Flags().StringVarP(&outFlag, "out", "o", "out.png", "Output file for image")
+	rootCmd.Flags().IntVarP(&width, "width", "w", -1, "Width of ascii image")
+	rootCmd.Flags().IntVarP(&height, "height", "h", -1, "Height of ascii image")
 }

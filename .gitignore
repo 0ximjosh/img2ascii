@@ -1,0 +1,7 @@
+img2ascii
+*.png
+!kimono.png
+!murky_peaks.jpg
+!ign_unsplash7.png
+.DS_Store
+
